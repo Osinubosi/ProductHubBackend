@@ -3,6 +3,7 @@
     <File Path=".dockerignore" />
   </Folder>
   <Folder Name="/src/">
+    <File Path="../../../Downloads/architecture.md" />
     <Project Path="src/ProductHub.Api/ProductHub.Api.csproj" />
     <Project Path="src/ProductHub.Application/ProductHub.Application.csproj" />
     <Project Path="src/ProductHub.Contracts/ProductHub.Contracts.csproj" />
