@@ -1,0 +1,80 @@
+services:
+
+  postgres:
+    image: postgres:18
+    container_name: producthub-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: producthub
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Admin
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - producthub_postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U postgres -d producthub"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    networks:
+      - producthub-network
+
+
+  producthub-api:
+    container_name: producthub-api
+
+    build:
+      context: .
+      dockerfile: src/ProductHub.Api/Dockerfile
+
+    restart: unless-stopped
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+
+      ConnectionStrings__DefaultConnection: >
+        Host=postgres;
+        Port=5432;
+        Database=producthub;
+        Username=postgres;
+        Password=Admin
+
+      Jwt__Key: "ProductHubDevelopmentSecretKey123456789"
+      Jwt__Issuer: "ProductHub"
+      Jwt__Audience: "ProductHub.Client"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    volumes:
+      - producthub_logs:/app/logs
+
+    networks:
+      - producthub-network
+
+
+volumes:
+
+  producthub_postgres_data:
+
+  producthub_logs:
+
+
+networks:
+
+  producthub-network:
+    driver: bridge
